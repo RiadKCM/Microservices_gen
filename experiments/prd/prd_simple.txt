@@ -1,0 +1,46 @@
+PRODUCT REQUIREMENTS DOCUMENT — Gestion de tâches (Simple)
+
+SERVICE : task_service
+
+DESCRIPTION :
+Application de gestion de tâches pour des utilisateurs.
+Chaque utilisateur peut créer, consulter, modifier et supprimer ses tâches.
+
+ENTITÉS :
+
+User (Utilisateur)
+- id : identifiant unique (entier, auto-incrémenté)
+- name : nom complet (texte, obligatoire)
+- email : adresse email (texte, unique, obligatoire)
+- password : mot de passe hashé (texte, obligatoire)
+- created_at : date de création (datetime, auto)
+
+Task (Tâche)
+- id : identifiant unique (entier, auto-incrémenté)
+- title : titre de la tâche (texte, obligatoire)
+- description : description détaillée (texte, optionnel)
+- status : état de la tâche — valeurs possibles : todo, in_progress, done (texte, défaut : todo)
+- due_date : date d'échéance (date, optionnel)
+- user_id : identifiant de l'utilisateur propriétaire (entier, clé étrangère User.id)
+- created_at : date de création (datetime, auto)
+- updated_at : date de dernière modification (datetime, auto)
+
+RELATIONS :
+- Un utilisateur peut avoir plusieurs tâches (one-to-many)
+
+FONCTIONNALITÉS :
+- Créer un compte utilisateur (POST /users)
+- Connexion et obtention d'un token JWT (POST /auth/login)
+- Lister tous les utilisateurs (GET /users)
+- Obtenir un utilisateur par son ID (GET /users/{id})
+- Modifier un utilisateur (PUT /users/{id})
+- Supprimer un utilisateur (DELETE /users/{id})
+- Créer une tâche (POST /tasks)
+- Lister toutes les tâches (GET /tasks) avec pagination (limit, offset)
+- Obtenir une tâche par son ID (GET /tasks/{id})
+- Modifier une tâche (PUT /tasks/{id})
+- Supprimer une tâche (DELETE /tasks/{id})
+- Lister les tâches d'un utilisateur (GET /users/{id}/tasks)
+
+AUTHENTIFICATION : JWT Bearer Token
+SÉCURITÉ : seul le propriétaire peut modifier ou supprimer ses tâches

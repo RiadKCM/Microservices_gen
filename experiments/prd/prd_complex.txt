@@ -1,0 +1,141 @@
+PRODUCT REQUIREMENTS DOCUMENT — Système bancaire (Complexe)
+Inspiré du contexte BNP Paribas
+
+SERVICE : banking_service
+
+DESCRIPTION :
+Système de gestion bancaire simplifié permettant la gestion des comptes,
+des transactions, des virements, des cartes et de la conformité réglementaire.
+
+ENTITÉS :
+
+User (Utilisateur)
+- id : entier, auto-incrémenté
+- username : identifiant de connexion (texte, unique, obligatoire)
+- email : email (texte, unique, obligatoire)
+- password : mot de passe hashé (texte, obligatoire)
+- first_name, last_name : nom complet (texte, obligatoire)
+- role : rôle (client, advisor, admin)
+- is_active : compte actif (booléen, défaut : true)
+- created_at : datetime, auto
+
+Account (Compte bancaire)
+- id : entier, auto-incrémenté
+- user_id : clé étrangère User.id
+- account_number : numéro de compte unique (texte, unique)
+- iban : IBAN (texte, unique)
+- type : type (checking, savings, business)
+- balance : solde (décimal, défaut : 0.00)
+- currency : devise (texte, défaut : EUR)
+- status : état (active, frozen, closed)
+- opened_at : datetime, auto
+- closed_at : datetime, optionnel
+
+Transaction (Transaction)
+- id : entier, auto-incrémenté
+- account_id : clé étrangère Account.id
+- type : type (credit, debit)
+- amount : montant (décimal, > 0)
+- balance_after : solde après transaction (décimal)
+- description : libellé (texte)
+- reference : référence unique (texte, unique)
+- status : état (pending, completed, failed, reversed)
+- executed_at : datetime, auto
+
+Card (Carte bancaire)
+- id : entier, auto-incrémenté
+- account_id : clé étrangère Account.id
+- card_number_masked : numéro masqué (texte, ex: **** **** **** 1234)
+- card_type : type (debit, credit, virtual)
+- expiry_date : date d'expiration (date)
+- status : état (active, blocked, expired, cancelled)
+- daily_limit : plafond journalier (décimal)
+- issued_at : datetime, auto
+
+Transfer (Virement)
+- id : entier, auto-incrémenté
+- source_account_id : clé étrangère Account.id
+- destination_iban : IBAN destinataire (texte)
+- beneficiary_id : clé étrangère Beneficiary.id (optionnel)
+- amount : montant (décimal, > 0)
+- currency : devise (texte, défaut : EUR)
+- label : libellé (texte)
+- status : état (pending, processing, completed, failed, cancelled)
+- scheduled_at : date d'exécution (datetime, optionnel)
+- executed_at : datetime, optionnel
+- created_at : datetime, auto
+
+Beneficiary (Bénéficiaire)
+- id : entier, auto-incrémenté
+- user_id : clé étrangère User.id
+- name : nom du bénéficiaire (texte)
+- iban : IBAN (texte)
+- bic : BIC/SWIFT (texte)
+- is_trusted : bénéficiaire de confiance (booléen)
+- created_at : datetime, auto
+
+Statement (Relevé de compte)
+- id : entier, auto-incrémenté
+- account_id : clé étrangère Account.id
+- period_start, period_end : période couverte (date)
+- file_url : URL du fichier PDF (texte, optionnel)
+- generated_at : datetime, auto
+
+Notification (Notification)
+- id : entier, auto-incrémenté
+- user_id : clé étrangère User.id
+- type : type (transaction_alert, login_alert, limit_reached, transfer_done)
+- message : message (texte)
+- is_read : lue (booléen, défaut : false)
+- created_at : datetime, auto
+
+AuditLog (Journal d'audit — conformité)
+- id : entier, auto-incrémenté
+- user_id : clé étrangère User.id (optionnel)
+- action : action effectuée (texte)
+- resource : ressource concernée (texte)
+- resource_id : identifiant de la ressource (entier)
+- ip_address : adresse IP (texte, optionnel)
+- timestamp : datetime, auto
+
+Limit (Plafond)
+- id : entier, auto-incrémenté
+- account_id : clé étrangère Account.id (unique)
+- daily_transfer_limit : plafond de virement journalier (décimal)
+- monthly_transfer_limit : plafond mensuel (décimal)
+- single_transfer_max : montant max par virement (décimal)
+- updated_at : datetime, auto
+
+RELATIONS :
+- Un utilisateur a plusieurs comptes (one-to-many)
+- Un compte a plusieurs transactions (one-to-many)
+- Un compte a plusieurs cartes (one-to-many)
+- Un utilisateur a plusieurs bénéficiaires (one-to-many)
+- Un compte a plusieurs virements émis (one-to-many)
+- Un compte a plusieurs relevés (one-to-many)
+- Un compte a un seul ensemble de plafonds (one-to-one)
+- Un utilisateur reçoit plusieurs notifications (one-to-many)
+
+FONCTIONNALITÉS :
+Authentification : POST /auth/login, POST /auth/logout, POST /auth/refresh
+Utilisateurs : CRUD complet (admin seulement pour create/delete)
+Comptes : créer, consulter, liste par utilisateur, geler/débloquer
+Transactions : lister par compte (avec filtre date/type/montant), consulter
+Cartes : émettre, bloquer/débloquer, liste par compte
+Virements : créer, annuler, suivre le statut, historique
+Bénéficiaires : CRUD + validation IBAN
+Relevés : générer pour une période, lister, télécharger
+Notifications : liste non lues, marquer comme lues
+AuditLog : consulter (admin seulement), filtrer par utilisateur/action
+Plafonds : consulter et modifier par compte
+
+RÈGLES MÉTIER :
+- Un virement ne peut être effectué que si le solde est suffisant
+- Les plafonds journaliers et mensuels sont vérifiés avant tout virement
+- Tout virement supérieur à 10 000 EUR est soumis à validation manuelle
+- Un compte gelé ne peut pas effectuer de transactions
+- Les AuditLog sont créés automatiquement pour toute action sensible
+
+AUTHENTIFICATION : JWT Bearer Token avec refresh token
+PAGINATION : limit/offset sur toutes les listes
+CONFORMITÉ : journalisation RGPD de toutes les opérations

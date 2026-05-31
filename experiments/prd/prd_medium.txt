@@ -1,0 +1,76 @@
+PRODUCT REQUIREMENTS DOCUMENT — E-commerce (Moyen)
+
+SERVICE : ecommerce_service
+
+DESCRIPTION :
+Plateforme e-commerce permettant la gestion des produits, des clients,
+des commandes et des paiements.
+
+ENTITÉS :
+
+Customer (Client)
+- id : entier, auto-incrémenté
+- first_name : prénom (texte, obligatoire)
+- last_name : nom de famille (texte, obligatoire)
+- email : email unique (texte, obligatoire)
+- password : mot de passe hashé (texte, obligatoire)
+- phone : numéro de téléphone (texte, optionnel)
+- address : adresse de livraison (texte, optionnel)
+- created_at : datetime, auto
+
+Product (Produit)
+- id : entier, auto-incrémenté
+- name : nom du produit (texte, obligatoire)
+- description : description (texte, optionnel)
+- price : prix en euros (décimal, obligatoire, >= 0)
+- stock : quantité en stock (entier, défaut : 0)
+- category : catégorie (texte, optionnel)
+- sku : référence unique (texte, unique)
+- is_active : produit disponible (booléen, défaut : true)
+- created_at : datetime, auto
+
+Order (Commande)
+- id : entier, auto-incrémenté
+- customer_id : clé étrangère Customer.id
+- status : état (pending, confirmed, shipped, delivered, cancelled)
+- total_amount : montant total (décimal)
+- shipping_address : adresse de livraison (texte)
+- created_at : datetime, auto
+- updated_at : datetime, auto
+
+CartItem (Ligne de commande)
+- id : entier, auto-incrémenté
+- order_id : clé étrangère Order.id
+- product_id : clé étrangère Product.id
+- quantity : quantité commandée (entier, >= 1)
+- unit_price : prix unitaire au moment de la commande (décimal)
+
+Payment (Paiement)
+- id : entier, auto-incrémenté
+- order_id : clé étrangère Order.id (unique — une commande, un paiement)
+- amount : montant payé (décimal)
+- method : moyen de paiement (card, bank_transfer, paypal)
+- status : état (pending, completed, failed, refunded)
+- transaction_id : référence transaction externe (texte, unique)
+- paid_at : datetime, optionnel
+
+RELATIONS :
+- Un client peut avoir plusieurs commandes (one-to-many)
+- Une commande contient plusieurs lignes (one-to-many)
+- Chaque ligne référence un produit (many-to-one)
+- Une commande a un paiement (one-to-one)
+
+FONCTIONNALITÉS :
+Clients : CRUD complet + connexion JWT
+Produits : CRUD + filtrage par catégorie + recherche par nom
+Commandes : CRUD + liste par client + changement de statut
+Lignes : ajout/modification/suppression dans une commande
+Paiements : créer un paiement + consulter l'état
+
+RÈGLES MÉTIER :
+- Impossible de modifier une commande avec statut "shipped" ou "delivered"
+- Le stock est décrémenté à la confirmation de commande
+- Un paiement ne peut être associé qu'à une seule commande
+
+AUTHENTIFICATION : JWT Bearer Token
+PAGINATION : limit/offset sur toutes les listes
